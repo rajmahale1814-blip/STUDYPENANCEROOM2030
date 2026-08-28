@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Study Room 2030</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#050b14;--card:#0b1625;--card2:#101f33;
+--text:#f5f7fb;--muted:#91a1b5;--blue:#2878ff;
+--cyan:#00c6ff;--border:rgba(255,255,255,.08);
+}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* AUTH */
+#auth{
+position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+padding:20px;background:radial-gradient(circle at 80% 10%,#123b75,transparent 35%),var(--bg);
+z-index:999;
+}
+.auth-box{
+width:100%;max-width:430px;background:rgba(11,22,37,.96);
+border:1px solid var(--border);border-radius:25px;padding:30px;
+box-shadow:0 30px 100px #0008;
+}
+.logo{text-align:center;margin-bottom:25px}
+.logo-icon{
+width:65px;height:65px;margin:auto;border-radius:18px;
+display:grid;place-items:center;
+background:linear-gradient(135deg,var(--blue),var(--cyan));
+font-size:22px;font-weight:900;
+}
+.logo h1{font-size:23px;margin-top:14px}
+.logo p{font-size:12px;color:var(--muted);margin-top:6px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{
+flex:1;padding:12px;border:0;border-radius:10px;
+background:#122238;color:var(--muted)
+}
+.tabs .active{background:var(--blue);color:#fff}
+.auth-box input{
+width:100%;padding:13px;margin-bottom:11px;
+border-radius:10px;border:1px solid var(--border);
+background:#07111e;color:#fff;outline:0;
+}
+.primary{
+border:0;background:linear-gradient(135deg,var(--blue),#1760df);
+color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;
+}
+.full{width:100%}
+.or{text-align:center;color:#6f8095;font-size:10px;margin:17px 0}
+.oauth{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oauth button{
+padding:12px;border:1px solid var(--border);
+background:#122238;color:#fff;border-radius:10px;
+}
+
+/* APP */
+#app{display:none}
+.sidebar{
+position:fixed;top:0;bottom:0;left:0;width:250px;
+background:#07111d;border-right:1px solid var(--border);
+padding:20px;z-index:100;
+}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:25px}
+.brand-icon{
+width:43px;height:43px;border-radius:12px;
+display:grid;place-items:center;
+background:linear-gradient(135deg,var(--blue),var(--cyan));
+font-weight:900
+}
+.brand h2{font-size:14px}
+.brand small{color:var(--muted)}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{
+padding:11px;border:0;border-radius:9px;
+background:transparent;color:#91a3b9;text-align:left
+}
+nav button:hover,nav button.active{background:#122942;color:#fff}
+
+.main{margin-left:250px;padding:24px}
+.top{
+display:flex;align-items:center;justify-content:space-between;
+margin-bottom:25px
+}
+.top h1{font-size:25px}
+.top p{font-size:12px;color:var(--muted);margin-top:4px}
+.right{display:flex;align-items:center;gap:10px}
+.clock{
+padding:10px 13px;border:1px solid var(--border);
+background:var(--card);border-radius:10px;font-size:12px
+}
+.avatar{
+width:40px;height:40px;border-radius:50%;
+display:grid;place-items:center;
+background:linear-gradient(135deg,var(--blue),var(--cyan));
+font-weight:800
+}
+.menu{display:none}
+
+.page{display:none}
+.page.active{display:block}
+
+.hero{
+padding:35px;border-radius:22px;margin-bottom:18px;
+border:1px solid var(--border);
+background:linear-gradient(135deg,#123b70aa,#0b1625);
+}
+.badge{
+display:inline-block;padding:6px 10px;border-radius:20px;
+background:#16345a;color:#68a6ff;font-size:10px;font-weight:800
+}
+.hero h2{font-size:32px;margin:13px 0}
+.hero p{color:var(--muted);max-width:650px;line-height:1.6}
+.hero button{margin-top:20px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{
+padding:20px;border-radius:15px;background:var(--card);
+border:1px solid var(--border)
+}
+.stat span{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-size:26px;margin-top:8px}
+
+.title{margin:28px 0 15px}
+.title p{color:var(--muted);font-size:13px;margin-top:5px}
+
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.feature{
+padding:20px;background:var(--card);border:1px solid var(--border);
+border-radius:15px;cursor:pointer;transition:.2s
+}
+.feature:hover{transform:translateY(-3px);border-color:#2965a4}
+.feature b{font-size:26px}
+.feature h3{margin-top:12px}
+.feature p{font-size:12px;color:var(--muted);line-height:1.5;margin-top:7px}
+
+/* TIMER */
+.timer{
+max-width:700px;margin:50px auto;text-align:center;
+padding:50px 25px;background:var(--card);
+border:1px solid var(--border);border-radius:22px
+}
+#display{font-size:80px;font-weight:900;margin:25px 0}
+.timer-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.timer-controls button{
+padding:11px 15px;border:0;border-radius:9px;
+background:#152d49;color:#fff
+}
+
+/* SUBJECT */
+.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.subject{
+padding:20px;background:var(--card);
+border:1px solid var(--border);border-radius:15px
+}
+.subject h3{margin-bottom:14px}
+.bar{height:7px;background:#1a3048;border-radius:10px;overflow:hidden}
+.bar i{
+display:block;height:100%;
+background:linear-gradient(90deg,var(--blue),var(--cyan))
+}
+.subject small{color:var(--muted);display:block;margin-top:8px}
+
+/* INPUT AREA */
+.editor{
+background:var(--card);padding:20px;border:1px solid var(--border);
+border-radius:15px;margin-bottom:15px
+}
+.editor input,.editor textarea,.search{
+width:100%;padding:13px;margin-bottom:10px;
+background:#07111e;border:1px solid var(--border);
+border-radius:10px;color:#fff;outline:0
+}
+.editor textarea{min-height:130px;resize:vertical}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.note{
+background:var(--card);border:1px solid var(--border);
+border-radius:15px;padding:18px
+}
+.note p{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0}
+.delete{
+border:0;background:#3c1820;color:#ff9aaa;
+padding:7px 10px;border-radius:7px
+}
+
+/* TASK */
+.task{
+display:flex;align-items:center;gap:10px;
+padding:14px;background:var(--card);
+border:1px solid var(--border);border-radius:10px;margin-bottom:8px
+}
+.task.done{opacity:.5;text-decoration:line-through}
+.task .delete{margin-left:auto}
+
+/* NEWS/RESOURCES */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{
+padding:21px;background:var(--card);
+border:1px solid var(--border);border-radius:15px
+}
+.card label{font-size:10px;color:#65a7ff;font-weight:800}
+.card h3{margin:10px 0}
+.card p{color:var(--muted);font-size:13px;line-height:1.5}
+.card button{
+margin-top:15px;border:0;background:#173250;color:#fff;
+padding:9px 12px;border-radius:8px
+}
+
+/* CHAT */
+.chat{
+display:grid;grid-template-columns:230px 1fr;
+min-height:540px;background:var(--card);
+border:1px solid var(--border);border-radius:18px;overflow:hidden
+}
+.users{padding:12px;border-right:1px solid var(--border)}
+.user{
+padding:12px;border-radius:10px;display:flex;gap:9px;align-items:center;
+margin-bottom:5px
+}
+.user.active{background:#14304d}
+.user small{display:block;color:var(--muted);margin-top:3px}
+.mini{
+width:35px;height:35px;border-radius:50%;
+display:grid;place-items:center;background:#193b61
+}
+.chatbox{display:flex;flex-direction:column}
+.chathead{padding:17px;border-bottom:1px solid var(--border);font-weight:700}
+.messages{flex:1;padding:20px;overflow:auto}
+.msg{
+max-width:70%;padding:11px 14px;background:#173250;
+border-radius:13px;margin-bottom:9px
+}
+.msg.me{margin-left:auto;background:#2367dc}
+.send{display:flex;gap:8px;padding:14px;border-top:1px solid var(--border)}
+.send input{
+flex:1;padding:12px;background:#07111e;color:#fff;
+border:1px solid var(--border);border-radius:10px
+}
+.send button{
+border:0;padding:12px 17px;background:var(--blue);
+color:#fff;border-radius:10px
+}
+
+/* AI */
+.ai{
+min-height:580px;max-width:900px;margin:auto;
+display:flex;flex-direction:column;background:var(--card);
+border:1px solid var(--border);border-radius:18px;overflow:hidden
+}
+.aihead{padding:20px;border-bottom:1px solid var(--border)}
+.aimessages{flex:1;padding:20px;overflow:auto}
+
+/* ROADMAP */
+.roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.year{
+padding:20px;background:var(--card);
+border:1px solid var(--border);border-radius:15px
+}
+.year strong{color:#65a7ff}
+.year h3{margin:10px 0}
+.year p{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ADMIN */
+.admin{
+display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px
+}
+.adminbox{
+padding:22px;background:var(--card);
+border:1px solid var(--border);border-radius:15px
+}
+.adminbox p{color:var(--muted);font-size:13px;margin-top:7px}
+.adminbox textarea{
+width:100%;min-height:100px;margin-top:12px;
+background:#07111e;color:#fff;border:1px solid var(--border);
+border-radius:10px;padding:12px
+}
+.table{
+margin-top:18px;padding:20px;background:var(--card);
+border:1px solid var(--border);border-radius:15px;overflow:auto
+}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px}
+
+/* MOBILE */
+@media(max-width:1000px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.quick,.subjects,.grid3,.cards{grid-template-columns:repeat(2,1fr)}
+.roadmap{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:15px}
+.menu{display:block;border:0;background:#142b45;color:#fff;padding:9px;border-radius:8px}
+.top{gap:10px}
+.top h1{font-size:19px}
+.clock{font-size:10px}
+.hero h2{font-size:25px}
+.stats,.quick,.subjects,.grid3,.cards,.admin,.roadmap{grid-template-columns:1fr}
+.chat{grid-template-columns:1fr}
+.users{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--border)}
+.user{min-width:150px}
+#display{font-size:55px}
+.oauth{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN ================= -->
+
+<div id="auth">
+
+<div class="auth-box">
+
+<div class="logo">
+<div class="logo-icon">SR</div>
+<h1>STUDY ROOM 2030</h1>
+<p>Focus Today. Become the Officer Tomorrow.</p>
+</div>
+
+<div class="tabs">
+<button id="ltab" class="active" onclick="authMode('login')">LOGIN</button>
+<button id="rtab" onclick="authMode('register')">REGISTER</button>
+</div>
+
+<div id="login">
+
+<input id="loginEmail" type="email" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+
+<button class="primary full" onclick="login()">LOGIN</button>
+
+<div class="or">OR CONTINUE WITH</div>
+
+<div class="oauth">
+<button onclick="googleLogin()">🔵 Google</button>
+<button onclick="githubLogin()">⚫ GitHub</button>
+</div>
+
+</div>
+
+<div id="register" class="hidden">
+
+<input id="regName" placeholder="Full Name">
+<input id="regEmail" type="email" placeholder="Email">
+<input id="regMobile" placeholder="Mobile Number">
+<input id="regPassword" type="password" placeholder="Password">
+
+<button class="primary full" onclick="register()">
+CREATE ACCOUNT
+</button>
+
+</div>
+
+</div>
+</div>
+
+
+<!-- ================= APP ================= -->
+
+<div id="app">
+
+<aside class="sidebar">
+
+<div class="brand">
+<div class="brand-icon">SR</div>
+<div>
+<h2>STUDY ROOM</h2>
+<small>UPSC 2030</small>
+</div>
+</div>
+
+<nav>
+
+<button onclick="page('dashboard')">🏠 Dashboard</button>
+<button onclick="page('study')">⏱ Study Room</button>
+<button onclick="page('subjects')">📚 Subjects</button>
+<button onclick="page('tasks')">✅ Tasks</button>
+<button onclick="page('notes')">📝 Notes</button>
+<button onclick="page('current')">📰 Current Affairs</button>
+<button onclick="page('resources')">📄 Resources</button>
+<button onclick="page('chat')">💬 Student Chat</button>
+<button onclick="page('ai')">🤖 AI Assistant</button>
+<button onclick="page('roadmap')">🗺 2030 Roadmap</button>
+<button onclick="page('analytics')">📊 Analytics</button>
+
+<button id="adminNav" class="hidden" onclick="page('admin')">
+👑 Admin Panel
+</button>
+
+<button onclick="logout()">🚪 Logout</button>
+
+</nav>
+</aside>
+
+
+<main class="main">
+
+<header class="top">
+
+<div style="display:flex;align-items:center">
+<button class="menu" onclick="menu()">☰</button>
+
+<div>
+<h1 id="title">Dashboard</h1>
+<p>Build consistency. Stay focused.</p>
+</div>
+</div>
+
+<div class="right">
+
+<div class="clock">
+🇮🇳 <span id="indiaClock">Loading...</span>
+</div>
+
+<div class="avatar" id="avatar">S</div>
+
+</div>
+
+</header>
+
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="page active">
+
+<div class="hero">
+
+<span class="badge">UPSC 2030</span>
+
+<h2>Welcome to Study Room 👋</h2>
+
+<p>
+Your personal digital study room for long-term UPSC preparation.
+Track study time, notes, tasks and connect with other students.
+</p>
+
+<button class="primary" onclick="page('study')">
+START STUDYING →
+</button>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<span>Today's Goal</span>
+<strong>8h</strong>
+</div>
+
+<div class="stat">
+<span>Study Time</span>
+<strong id="studyStat">0m</strong>
+</div>
+
+<div class="stat">
+<span>Completed Tasks</span>
+<strong id="taskStat">0</strong>
+</div>
+
+<div class="stat">
+<span>Notes</span>
+<strong id="noteStat">0</strong>
+</div>
+
+</div>
+
+<h2 class="title">Quick Access</h2>
+
+<div class="quick">
+
+<div class="feature" onclick="page('study')">
+<b>⏱</b>
+<h3>Focus Room</h3>
+<p>Start a focused study session.</p>
+</div>
+
+<div class="feature" onclick="page('notes')">
+<b>📝</b>
+<h3>My Notes</h3>
+<p>Create and organise your notes.</p>
+</div>
+
+<div class="feature" onclick="page('chat')">
+<b>💬</b>
+<h3>Community</h3>
+<p>Talk with fellow students.</p>
+</div>
+
+<div class="feature" onclick="page('ai')">
+<b>🤖</b>
+<h3>Study AI</h3>
+<p>Ask study-related questions.</p>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- STUDY -->
+
+<section id="study" class="page">
+
+<div class="timer">
+
+<span class="badge">FOCUS SESSION</span>
+
+<div id="display">25:00</div>
+
+<p id="timerStatus" style="color:var(--muted);margin-bottom:20px">
+Ready to focus.
+</p>
+
+<div class="timer-controls">
+
+<button class="primary" onclick="startTimer()">START</button>
+<button onclick="pauseTimer()">PAUSE</button>
+<button onclick="resetTimer()">RESET</button>
+<button onclick="setTimer(5)">5 MIN</button>
+<button onclick="setTimer(25)">25 MIN</button>
+<button onclick="setTimer(50)">50 MIN</button>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- SUBJECTS -->
+
+<section id="subjects" class="page">
+
+<div class="title">
+<h2>UPSC Subjects</h2>
+<p>Track your preparation.</p>
+</div>
+
+<div class="subjects">
+
+<div class="subject"><h3>🏛 History</h3><div class="bar"><i style="width:62%"></i></div><small>62% completed</small></div>
+<div class="subject"><h3>🌍 Geography</h3><div class="bar"><i style="width:38%"></i></div><small>38% completed</small></div>
+<div class="subject"><h3>⚖️ Polity</h3><div class="bar"><i style="width:45%"></i></div><small>45% completed</small></div>
+<div class="subject"><h3>💰 Economy</h3><div class="bar"><i style="width:31%"></i></div><small>31% completed</small></div>
+<div class="subject"><h3>🌱 Environment</h3><div class="bar"><i style="width:28%"></i></div><small>28% completed</small></div>
+<div class="subject"><h3>🔬 Science</h3><div class="bar"><i style="width:25%"></i></div><small>25% completed</small></div>
+<div class="subject"><h3>📰 Current Affairs</h3><div class="bar"><i style="width:35%"></i></div><small>35% completed</small></div>
+<div class="subject"><h3>🧮 CSAT</h3><div class="bar"><i style="width:20%"></i></div><small>20% completed</small></div>
+<div class="subject"><h3>🇬🇧 English</h3><div class="bar"><i style="width:30%"></i></div><small>30% completed</small></div>
+
+</div>
+
+</section>
+
+
+<!-- TASKS -->
+
+<section id="tasks" class="page">
+
+<div class="title">
+<h2>Today's Tasks</h2>
+<p>Plan your preparation.</p>
+</div>
+
+<div class="editor">
+
+<input id="taskInput" placeholder="Add a study task...">
+
+<button class="primary" onclick="addTask()">
+ADD TASK
+</button>
+
+</div>
+
+<div id="taskList"></div>
+
+</section>
+
+
+<!-- NOTES -->
+
+<section id="notes" class="page">
+
+<div class="title">
+<h2>My Notes</h2>
+<p>Save important study points.</p>
+</div>
+
+<div class="editor">
+
+<input id="noteTitle" placeholder="Note title">
+
+<textarea id="noteContent"
+placeholder="Write your notes here..."></textarea>
+
+<button class="primary" onclick="saveNote()">
+SAVE NOTE
+</button>
+
+</div>
+
+<input class="search"
+id="noteSearch"
+oninput="renderNotes()"
+placeholder="Search notes...">
+
+<div id="notesList" class="grid3"></div>
+
+</section>
+
+
+<!-- CURRENT AFFAIRS -->
+
+<section id="current" class="page">
+
+<div class="title">
+<h2>Current Affairs</h2>
+<p>Important UPSC topics.</p>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<label>NATIONAL</label>
+<h3>Daily Current Affairs</h3>
+<p>Admin can publish verified national current affairs here.</p>
+</div>
+
+<div class="card">
+<label>INTERNATIONAL</label>
+<h3>World Affairs</h3>
+<p>Important international developments.</p>
+</div>
+
+<div class="card">
+<label>ECONOMY</label>
+<h3>Economic Updates</h3>
+<p>Important economy-related developments.</p>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- RESOURCES -->
+
+<section id="resources" class="page">
+
+<div class="title">
+<h2>Study Resources</h2>
+<p>Books and PDF resources.</p>
+</div>
+
+<div class="cards">
+
+<div class="card"><h3>📘 NCERT</h3><p>NCERT preparation resources.</p><button>OPEN</button></div>
+<div class="card"><h3>⚖️ Polity</h3><p>Indian Polity resources.</p><button>OPEN</button></div>
+<div class="card"><h3>🏛 History</h3><p>History resources.</p><button>OPEN</button></div>
+<div class="card"><h3>🌍 Geography</h3><p>Geography resources.</p><button>OPEN</button></div>
+<div class="card"><h3>💰 Economy</h3><p>Economy resources.</p><button>OPEN</button></div>
+<div class="card"><h3>🧮 CSAT</h3><p>CSAT practice resources.</p><button>OPEN</button></div>
+
+</div>
+
+</section>
+
+
+<!-- CHAT -->
+
+<section id="chat" class="page">
+
+<div class="title">
+<h2>Student Community</h2>
+<p>Chat with other students.</p>
+</div>
+
+<div class="chat">
+
+<div class="users">
+
+<div class="user active">
+<div class="mini">G</div>
+<div>
+<strong>Study Group</strong>
+<small>Community</small>
+</div>
+</div>
+
+<div class="user">
+<div class="mini">U</div>
+<div>
+<strong>UPSC Students</strong>
+<small>Group</small>
+</div>
+</div>
+
+</div>
+
+<div class="chatbox">
+
+<div class="chathead">
+💬 Study Room Community
+</div>
+
+<div id="messages" class="messages">
+
+<div class="msg">
+Welcome to Study Room 2030!
+</div>
+
+</div>
+
+<div class="send">
+
+<input id="messageInput"
+placeholder="Write a message..."
+onkeydown="if(event.key==='Enter')sendMessage()">
+
+<button onclick="sendMessage()">SEND</button>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- AI -->
+
+<section id="ai" class="page">
+
+<div class="ai">
+
+<div class="aihead">
+<h2>🤖 Study Room AI</h2>
+<p style="color:var(--muted);margin-top:5px">
+UPSC Study Assistant
+</p>
+</div>
+
+<div id="aiMessages" class="aimessages">
+
+<div class="msg">
+Hello! Ask me about UPSC concepts, revision or study planning.
+</div>
+
+</div>
+
+<div class="send">
+
+<input id="aiInput"
+placeholder="Ask Study Room AI..."
+onkeydown="if(event.key==='Enter')askAI()">
+
+<button onclick="askAI()">ASK</button>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ROADMAP -->
+
+<section id="roadmap" class="page">
+
+<div class="title">
+<h2>UPSC 2030 Roadmap</h2>
+<p>Long-term preparation plan.</p>
+</div>
+
+<div class="roadmap">
+
+<div class="year"><strong>2026</strong><h3>Foundation</h3><p>NCERT and basic concepts.</p></div>
+<div class="year"><strong>2027</strong><h3>Standard Books</h3><p>Build strong conceptual knowledge.</p></div>
+<div class="year"><strong>2028</strong><h3>Advanced</h3><p>Answer writing and advanced study.</p></div>
+<div class="year"><strong>2029</strong><h3>Intensive</h3><p>Prelims and Mains focused preparation.</p></div>
+<div class="year"><strong>2030</strong><h3>Final Mission</h3><p>Final UPSC preparation.</p></div>
+
+</div>
+
+</section>
+
+
+<!-- ANALYTICS -->
+
+<section id="analytics" class="page">
+
+<div class="title">
+<h2>Study Analytics</h2>
+<p>Your study statistics.</p>
+</div>
+
+<div class="stats">
+
+<div 
+
